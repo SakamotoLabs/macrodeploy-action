@@ -73,7 +73,7 @@ if (INLINE) {
 // Gate flag: `gate: true` anywhere in the file turns a high-severity miss into a failure.
 const GATE = /^\s*gate:\s*true\s*$/im.test(CHECKLIST);
 
-if (!KEY && !process.env.CLAUDE_CODE_OAUTH_TOKEN) {
+if (!KEY && !process.env.CLAUDE_CODE_OAUTH_TOKEN && !process.env.ANTHROPIC_AUTH_TOKEN) {
   await postCheck(
     "neutral",
     "⚠️ No `ANTHROPIC_API_KEY` is set on this repository, so the audit couldn't run.\n\n" +

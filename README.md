@@ -46,6 +46,7 @@ check when a high-severity item is missing.
 | input | default | description |
 |---|---|---|
 | `anthropic_api_key` | — | Key for the AI review. Absent → review skipped, gate still runs. |
+| `deepinfra_api_key` | — | Run AI on a DeepInfra-hosted model instead of Claude. `model` then takes a DeepInfra id (`org/name`); default `moonshotai/Kimi-K3.1-Pro`. Takes precedence over `anthropic_api_key`. |
 | `fast` | `false` | Skip the build step (typecheck + lint + tests only). |
 | `review` | `true` | Post the AI review comment. |
 | `model` | `claude-sonnet-4-6` | Model for the review. |

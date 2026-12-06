@@ -13,8 +13,8 @@ PR="${INPUT_PR_NUMBER:-}"
 
 # Accept a Claude Pro/Max OAuth token (exported by entrypoint.sh) as well as an
 # API key; review.mjs picks up either. Skip only when neither is set.
-if [ -z "$KEY" ] && [ -z "${CLAUDE_CODE_OAUTH_TOKEN:-}" ]; then
-  echo "review: no ANTHROPIC_API_KEY or CLAUDE_CODE_OAUTH_TOKEN"; exit 0
+if [ -z "$KEY" ] && [ -z "${CLAUDE_CODE_OAUTH_TOKEN:-}" ] && [ -z "${ANTHROPIC_AUTH_TOKEN:-}" ]; then
+  echo "review: no ANTHROPIC_API_KEY, CLAUDE_CODE_OAUTH_TOKEN or DEEPINFRA_API_KEY"; exit 0
 fi
 [ -z "$PR" ] && { echo "review: no PR number"; exit 1; }
 

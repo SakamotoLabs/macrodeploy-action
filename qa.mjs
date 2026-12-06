@@ -8,6 +8,8 @@ import { existsSync, mkdirSync, writeFileSync, readdirSync, readFileSync } from 
 import net from "node:net";
 
 const KEY = process.env.INPUT_ANTHROPIC_API_KEY || process.env.ANTHROPIC_API_KEY || "";
+// The AI pass can run on an Anthropic key, a subscription token or a DeepInfra key (provider.sh).
+const CAN_CALL_MODEL = Boolean(KEY || process.env.CLAUDE_CODE_OAUTH_TOKEN || process.env.ANTHROPIC_AUTH_TOKEN);
 // QA is an audit — default to the stronger audit-tier model (parity with the
 // security/coverage audits) unless the workflow passes one explicitly.
 const MODEL = process.env.INPUT_MODEL || "claude-opus-4-8";
@@ -152,7 +154,7 @@ if (up) {
 }
 
 // ── 4. AI exploratory QA via Claude + Playwright MCP ────────────────────────
-if (up && KEY) {
+if (up && CAN_CALL_MODEL) {
   log("running AI exploratory QA");
   // Use the Debian Chromium baked into the image (CHROME_BIN), falling back to
   // Playwright's managed download. --executable-path makes the MCP use it directly.
@@ -235,8 +237,8 @@ Empty issues array if everything works.`;
       aiSummary = text.slice(0, 800);
     }
   }
-} else if (up && !KEY) {
-  notes.push("_AI exploratory pass skipped: no `ANTHROPIC_API_KEY` set._");
+} else if (up && !CAN_CALL_MODEL) {
+  notes.push("_AI exploratory pass skipped: no model key set._");
 }
 
 // ── 5. stop the app ─────────────────────────────────────────────────────────

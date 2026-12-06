@@ -12,8 +12,8 @@ MODEL="${INPUT_MODEL:-claude-sonnet-4-6}"
 PR="${INPUT_PR_NUMBER:-}"
 MAX_GATE_REPAIRS=2 # bounded so a truly-stuck gate escalates instead of looping
 
-if [ -z "$KEY" ] && [ -z "${CLAUDE_CODE_OAUTH_TOKEN:-}" ]; then
-  echo "fix: no ANTHROPIC_API_KEY or CLAUDE_CODE_OAUTH_TOKEN"; exit 1
+if [ -z "$KEY" ] && [ -z "${CLAUDE_CODE_OAUTH_TOKEN:-}" ] && [ -z "${ANTHROPIC_AUTH_TOKEN:-}" ]; then
+  echo "fix: no ANTHROPIC_API_KEY, CLAUDE_CODE_OAUTH_TOKEN or DEEPINFRA_API_KEY"; exit 1
 fi
 [ -z "$PR" ] && { echo "fix: no PR number"; exit 1; }
 

@@ -25,6 +25,7 @@ ENV PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/usr/bin/chromium
 COPY verify.sh /usr/local/bin/verify.sh
 COPY autofix.sh /usr/local/bin/autofix.sh
 COPY entrypoint.sh /usr/local/bin/entrypoint.sh
+COPY provider.sh /usr/local/bin/provider.sh
 COPY implement.sh /usr/local/bin/implement.sh
 COPY fix.sh /usr/local/bin/fix.sh
 COPY resolve.sh /usr/local/bin/resolve.sh

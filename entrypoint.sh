@@ -22,6 +22,9 @@ if [ -d .git ]; then
   done
 fi
 
+# A DeepInfra key, when given, moves every model call to DeepInfra.
+. /usr/local/bin/provider.sh
+
 # Auth: prefer the API key; otherwise use a Pro/Max subscription OAuth token, if
 # provided, so AI runs draw on the user's plan. Export it process-wide so the
 # Claude CLI + all runners pick it up. NOTE: a set ANTHROPIC_API_KEY silently
@@ -121,7 +124,7 @@ VERIFY_RC=$?
 echo "::endgroup::"
 
 # ── 3. AI review → Check Run with inline annotations (best-effort) ───────────
-if [ "$REVIEW" = "true" ] && { [ -n "$KEY" ] || [ -n "${CLAUDE_CODE_OAUTH_TOKEN:-}" ]; } && [ -n "${GITHUB_BASE_REF:-}" ]; then
+if [ "$REVIEW" = "true" ] && { [ -n "$KEY" ] || [ -n "${CLAUDE_CODE_OAUTH_TOKEN:-}" ] || [ -n "${ANTHROPIC_AUTH_TOKEN:-}" ]; } && [ -n "${GITHUB_BASE_REF:-}" ]; then
   echo "::group::AI review"
   git config --global --add safe.directory "$PWD" 2>/dev/null || true
   git fetch --no-tags --depth=50 origin "$GITHUB_BASE_REF" 2>/dev/null || true

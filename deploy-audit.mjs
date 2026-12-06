@@ -36,7 +36,7 @@ async function postCheck(conclusion, summary, annotations = []) {
   return r;
 }
 
-if (!KEY && !process.env.CLAUDE_CODE_OAUTH_TOKEN) {
+if (!KEY && !process.env.CLAUDE_CODE_OAUTH_TOKEN && !process.env.ANTHROPIC_AUTH_TOKEN) {
   await postCheck(
     "neutral",
     "⚠️ No `ANTHROPIC_API_KEY` is set on this repository, so the deployment audit couldn't run.\n\n" +
