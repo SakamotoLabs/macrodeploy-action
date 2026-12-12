@@ -67,3 +67,10 @@ Add `examples/macrodeploy-implement.yml` as a second workflow and an agent will
 implement labeled issues: label any issue **`macrodeploy`** → it opens a PR that
 implements the issue, which then runs through the gate + review above. Needs the
 `ANTHROPIC_API_KEY` secret.
+
+A PR opened with the workflow token is authored by `github-actions[bot]`, and GitHub
+holds its `pull_request` workflows until someone approves them. With the MacroDeploy
+GitHub App installed, set `open_pr: false` and the App opens the PR instead (as
+`macrodeploy[bot]`), so those workflows run normally. The action waits up to two
+minutes for the App's PR, fills in its description, and opens the PR itself if none
+comes.

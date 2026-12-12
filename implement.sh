@@ -154,13 +154,16 @@ ${SUMMARY:-(see commit)}
 Closes #${NUM}" \
   '{title:$t, head:$h, base:$b, body:$body}')
 
-PR_RESP=$(curl -s -X POST \
-  -H "Authorization: Bearer ${GITHUB_TOKEN}" \
-  -H "Accept: application/vnd.github+json" \
-  "https://api.github.com/repos/${GITHUB_REPOSITORY}/pulls" \
-  -d "$PR_JSON")
-PR_NUM=$(echo "$PR_RESP" | jq -r '.number // empty')
-echo "$PR_RESP" | jq -r '.html_url // ("PR create failed: " + (.message // "unknown"))'
+# open_pr=false leaves the opening to the MacroDeploy App, whose PRs run the repo's
+# pull_request workflows without approval (pr.sh).
+# shellcheck source=/dev/null
+source /usr/local/bin/pr.sh
+PR_NUM=$(agent_pr "$BRANCH" "$PR_JSON")
+if [ -n "$PR_NUM" ]; then
+  echo "https://github.com/${GITHUB_REPOSITORY}/pull/${PR_NUM}"
+else
+  echo "implement: no pull request for ${BRANCH}"
+fi
 
 # Gate + review the agent's own code here (a GITHUB_TOKEN-created PR doesn't
 # auto-trigger the verify workflow, so we post the checks directly on its commit).

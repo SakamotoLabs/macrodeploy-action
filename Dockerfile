@@ -42,6 +42,7 @@ COPY recommend.mjs /usr/local/bin/recommend.mjs
 COPY research.mjs /usr/local/bin/research.mjs
 COPY checklist.mjs /usr/local/bin/checklist.mjs
 COPY automerge.sh /usr/local/bin/automerge.sh
+COPY pr.sh /usr/local/bin/pr.sh
 COPY plan.mjs /usr/local/bin/plan.mjs
 COPY qa.mjs /usr/local/bin/qa.mjs
 # Audit/review rubrics are NOT bundled here — they're proprietary and provided at
