@@ -3,7 +3,8 @@
 # the gate + review run. A PR is auto-merged ONLY when ALL hold:
 #   (1) verify gate is green                      — objective correctness
 #   (2) zero failure-level review findings        — no blocking issues
-#   (3) diff touches no high-risk paths           — risk classifier (slice 3)
+#   (3) diff touches no high-risk paths           — risk classifier (slice 3);
+#       an app's first Prisma migration is exempt (see am_first_version)
 #   (4) diff includes a test for the change       — test-proof gate (slice 4)
 # Otherwise the PR is left open, labeled "needs-human" with the reason.
 # Gated by INPUT_AUTO_MERGE=true (the repo's Autonomy setting).
@@ -26,6 +27,38 @@ Auto-merge held — ${reason}"
   echo "automerge: escalated #${pr} (${reason})"
 }
 
+_AM_RISKY='auth|login|password|secret|token|oauth|credential|payment|billing|stripe|charge|migration|alembic|/migrations/|\.env|/infra/|\.github/workflows/|security'
+_AM_PRISMA_MIGRATION='(^|/)prisma/migrations/'
+
+# am_first_version <base ref> -- true when the base branch has never had a
+# database: no committed Prisma migration and no Prisma schema declaring a model,
+# enum or view. Its database is then empty, so a first migration can lose nothing.
+# An unreadable base proves nothing and is never a first version.
+# Reads go through variables, never `cmd | grep -q`: under the callers' pipefail an
+# early grep exit can fail the writer with SIGPIPE and turn "found" into "not found".
+am_first_version() {
+  local ref="origin/$1" files f content
+  git rev-parse --verify -q "${ref}^{commit}" >/dev/null || return 1
+  files=$(git ls-tree -r --name-only "$ref") || return 1
+  grep -qE "$_AM_PRISMA_MIGRATION" <<<"$files" && return 1
+  while IFS= read -r f; do
+    [ -n "$f" ] || continue
+    content=$(git show "${ref}:${f}") || return 1
+    grep -qE '^[[:space:]]*(model|enum|view)[[:space:]]' <<<"$content" && return 1
+  done <<<"$(grep -E '\.prisma$' <<<"$files")"
+  return 0
+}
+
+# am_risky_paths <base ref> <changed paths> -- prints the changed paths that need a human.
+am_risky_paths() {
+  local risky
+  risky=$(echo "$2" | grep -iE "$_AM_RISKY")
+  if [ -n "$risky" ] && am_first_version "$1"; then
+    risky=$(echo "$risky" | grep -vE "$_AM_PRISMA_MIGRATION")
+  fi
+  echo "$risky" | head -5
+}
+
 # maybe_automerge <pr> <gate success|failure> <base ref> <head sha>
 maybe_automerge() {
   local pr="$1" gate="$2" base="$3" head="$4"
@@ -43,7 +76,7 @@ maybe_automerge() {
 
   # (3) risk classifier — high-blast-radius paths need a human
   local risky
-  risky=$(echo "$changed" | grep -iE 'auth|login|password|secret|token|oauth|credential|payment|billing|stripe|charge|migration|alembic|/migrations/|\.env|/infra/|\.github/workflows/|security' | head -5)
+  risky=$(am_risky_paths "$base" "$changed")
   if [ -n "$risky" ]; then
     _am_escalate "$pr" "touches high-risk paths (needs human review):
 $(echo "$risky" | sed 's/^/- /')"
